@@ -1,0 +1,9 @@
+{
+  "serverName": "KUERTOV ROLEPLAY | SERVER 01",
+  "region": "RU",
+  "language": "ru",
+  "maxPlayers": 100,
+  "environment": "development",
+  "host": "127.0.0.1",
+  "port": 7777
+}
