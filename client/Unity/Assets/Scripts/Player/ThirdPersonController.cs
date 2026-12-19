@@ -7,14 +7,17 @@ namespace KuertovRoleplay
     {
         [Header("Movement")]
         [SerializeField] private float moveSpeed = 4.5f;
+        [SerializeField] private float sprintSpeed = 6.5f;
         [SerializeField] private float rotationSpeed = 12f;
         [SerializeField] private float gravity = -20f;
 
         [Header("References")]
         [SerializeField] private Transform cameraTransform;
+        [SerializeField] private VirtualJoystick mobileJoystick;
 
         private CharacterController characterController;
         private float verticalVelocity;
+        private bool isSprinting;
 
         private void Awake()
         {
@@ -26,10 +29,13 @@ namespace KuertovRoleplay
 
         private void Update()
         {
-            // Temporary editor controls. A mobile joystick will be added separately.
-            float horizontal = Input.GetAxisRaw("Horizontal");
-            float vertical = Input.GetAxisRaw("Vertical");
-            Vector2 input = Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
+            Vector2 input;
+            if (mobileJoystick != null)
+                input = mobileJoystick.Value;
+            else
+                input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+
+            input = Vector2.ClampMagnitude(input, 1f);
 
             Vector3 forward = cameraTransform != null
                 ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized
@@ -44,9 +50,7 @@ namespace KuertovRoleplay
             {
                 Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
                 transform.rotation = Quaternion.Slerp(
-                    transform.rotation,
-                    targetRotation,
-                    rotationSpeed * Time.deltaTime
+                    transform.rotation, targetRotation, rotationSpeed * Time.deltaTime
                 );
             }
 
@@ -55,14 +59,13 @@ namespace KuertovRoleplay
 
             verticalVelocity += gravity * Time.deltaTime;
 
-            Vector3 velocity = moveDirection * moveSpeed;
+            float currentSpeed = isSprinting ? sprintSpeed : moveSpeed;
+            Vector3 velocity = moveDirection * currentSpeed;
             velocity.y = verticalVelocity;
             characterController.Move(velocity * Time.deltaTime);
         }
 
-        public void SetCamera(Transform newCameraTransform)
-        {
-            cameraTransform = newCameraTransform;
-        }
+        public void SetCamera(Transform newCameraTransform) => cameraTransform = newCameraTransform;
+        public void SetSprinting(bool sprinting) => isSprinting = sprinting;
     }
 }
